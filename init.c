@@ -10,6 +10,11 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    // mount peusdo filesystems
+    mount("proc", "/proc", "proc", 0, NULL);
+    mount("sysfs", "/sys", "sysfs", 0, NULL);
+    mount("devtmpfs", "/dev", "devtmpfs", 0, NULL);
+
     printf("Ello from Roestinit!\n");
 
     while (true) {pause();}
