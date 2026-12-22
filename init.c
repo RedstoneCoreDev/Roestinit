@@ -1,6 +1,6 @@
 #include <stdlib.h> // EXIT_SUCCESS, EXIT_FAILURE
 #include <stdio.h> // fprintf
-#include <unistd.h> // getpid, pause
+#include <unistd.h> // getpid, pause, fork, execv
 #include <sys/mount.h> // mount
 #include <sys/wait.h> // waitpid
 
@@ -14,10 +14,42 @@ void sigchld_handler(int signo)
     while (waitpid(-1, NULL, WNOHANG) > 0);
 }
 
+int launch_shell()
+{
+    const char *path_shell = "/bin/sh";
+
+    // returns pid to parent
+    // returns 0 to child
+    // -1 on error, no child created
+    pid_t pid = fork();
+
+    if (pid == 0)
+    {
+        char *args[] = {
+            path_shell,
+            NULL
+        };
+
+        execv(args[0], args);
+        // because execv replaces the program, anything after this shouldn't run
+        // if it does, it means execv failed
+        fprintf(stderr, "Roestinit: Error: launching shell failed: execv failed\n");
+        return EXIT_FAILURE;
+
+    } else if (pid == -1)
+    {
+        fprintf(stderr, "Roestinit: Error: launching shell failed: fork failed\n");
+        return EXIT_FAILURE;
+    }
+
+    return EXIT_FAILURE;
+}
+
 int main(int argc, char *argv[])
 {
     // check if I'm PID 1
-    if (getpid() != 1) {
+    if (getpid() != 1)
+    {
         fprintf(stderr, "Roestinit must be run as PID 1\n");
         return EXIT_FAILURE;
     }
@@ -35,6 +67,8 @@ int main(int argc, char *argv[])
     sigaction(SIGCHLD, &sa, NULL);
 
     printf("Ello from Roestinit!\n");
+
+    launch_shell();
 
     while (true) {pause();}
 
