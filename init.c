@@ -1,6 +1,18 @@
 #include <stdlib.h> // EXIT_SUCCESS, EXIT_FAILURE
 #include <stdio.h> // fprintf
 #include <unistd.h> // getpid, pause
+#include <sys/mount.h> // mount
+#include <sys/wait.h> // waitpid
+
+void sigchld_handler(int signo)
+{
+    // kernel polls signals so a while loop
+    // is needed to not miss any zombies
+    // -1 means wait for children
+    // NULL because I don't care about exit code
+    // WNOHANG means exit immediatly if no child exited
+    while (waitpid(-1, NULL, WNOHANG) > 0);
+}
 
 int main(int argc, char *argv[])
 {
@@ -14,6 +26,13 @@ int main(int argc, char *argv[])
     mount("proc", "/proc", "proc", 0, NULL);
     mount("sysfs", "/sys", "sysfs", 0, NULL);
     mount("devtmpfs", "/dev", "devtmpfs", 0, NULL);
+
+    // sigchld handler
+    struct sigaction sa;
+    sa.sa_handler = sigchld_handler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = SA_RESTART | SA_NOCLDSTOP;
+    sigaction(SIGCHLD, &sa, NULL);
 
     printf("Ello from Roestinit!\n");
 
