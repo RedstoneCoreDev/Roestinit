@@ -5,6 +5,23 @@
 #include <sys/mount.h> // mount
 #include <sys/wait.h> // waitpid
 
+// new severity type
+typedef enum {
+    SEV_LOW,
+    SEV_MEDIUM,
+    SEV_HIGH
+} sev_t;
+
+// turn severity into string
+const char *sev_str(sev_t sev) {
+    switch (sev) {
+        case SEV_LOW:    return "low";
+        case SEV_MEDIUM: return "medium";
+        case SEV_HIGH:   return "high";
+        default:         return "unknown";
+    }
+}
+
 void sigchld_handler(int signo)
 {
     // kernel polls signals so a while loop
@@ -13,6 +30,18 @@ void sigchld_handler(int signo)
     // NULL because I don't care about exit code
     // WNOHANG means exit immediatly if no child exited
     while (waitpid(-1, NULL, WNOHANG) > 0);
+}
+
+// prints on error
+int mount_h(const char *source, const char *target, const char *type, unsigned long flags, const void *data, const sev_t severity)
+{
+    if (mount(source, target, type, flags, data) != 0)
+    {
+        perror("mount");
+        printf("Roestinit: Error: mounting %s failed, severity: %s\n", source, sev_str(severity));
+        return -1;
+    }
+    return 0;
 }
 
 int launch_shell()
@@ -59,9 +88,9 @@ int main(int argc, char *argv[])
     }
 
     // mount peusdo filesystems
-    mount("proc", "/proc", "proc", 0, NULL);
-    mount("sysfs", "/sys", "sysfs", 0, NULL);
-    mount("devtmpfs", "/dev", "devtmpfs", 0, NULL);
+    mount_h("devtmpfs", "/dev", "devtmpfs", 0, NULL, SEV_HIGH);
+    mount_h("proc", "/proc", "proc", 0, NULL, SEV_HIGH);
+    mount_h("sysfs", "/sys", "sysfs", 0, NULL, SEV_HIGH);
 
     // sigchld handler
     struct sigaction sa;
