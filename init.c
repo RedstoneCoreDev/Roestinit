@@ -1,3 +1,4 @@
+#include <errno.h> // perror
 #include <stdlib.h> // EXIT_SUCCESS, EXIT_FAILURE
 #include <stdio.h> // fprintf
 #include <unistd.h> // getpid, pause, fork, execv
@@ -30,7 +31,10 @@ int launch_shell()
             NULL
         };
 
-        execv(args[0], args);
+        if (execv(args[0], args) == -1)
+        {
+            perror("execv failed");
+        }
         // because execv replaces the program, anything after this shouldn't run
         // if it does, it means execv failed
         fprintf(stderr, "Roestinit: Error: launching shell failed: execv failed\n");
@@ -42,7 +46,7 @@ int launch_shell()
         return EXIT_FAILURE;
     }
 
-    return EXIT_FAILURE;
+    return EXIT_SUCCESS;
 }
 
 int main(int argc, char *argv[])
@@ -70,6 +74,7 @@ int main(int argc, char *argv[])
 
     launch_shell();
 
+    // never exit, else kernel will panic
     while (true) {pause();}
 
     return EXIT_SUCCESS;
