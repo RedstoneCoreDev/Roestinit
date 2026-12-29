@@ -1,10 +1,10 @@
 #include <errno.h> // perror
-#include <stdio.h> // fprintf
-#include <unistd.h> // getpid, pause, fork, execv, dup2
+#include <fcntl.h> // open
+#include <stdio.h> // printf, fprintf
+#include <sys/ioctl.h> // ioctl
 #include <sys/mount.h> // mount
 #include <sys/wait.h> // waitpid
-#include <sys/ioctl.h> // ioctl
-#include <fcntl.h> // open
+#include <unistd.h> // getpid, pause, fork, execv, dup2, setsid, close
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
