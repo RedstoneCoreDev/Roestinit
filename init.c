@@ -1,9 +1,11 @@
 #include <errno.h> // perror
 #include <stdlib.h> // EXIT_SUCCESS, EXIT_FAILURE
 #include <stdio.h> // fprintf
-#include <unistd.h> // getpid, pause, fork, execv
+#include <unistd.h> // getpid, pause, fork, execv, dup2
 #include <sys/mount.h> // mount
 #include <sys/wait.h> // waitpid
+#include <sys/ioctl.h> // ioctl
+#include <fcntl.h> // open
 
 // new severity type
 typedef enum {
@@ -55,6 +57,41 @@ int launch_shell()
 
     if (pid == 0)
     {
+        if (setsid() == -1)
+        {
+            perror("setsid failed");
+        }
+
+        // open console with read/write permission
+        // returns a file descriptor (fd) greater or equals 0,
+        // else negative number means failure
+        // fd references console
+        int fd = open("/dev/console", O_RDWR);
+        if (fd < 0)
+        {
+            perror("open /dev/console failed");
+
+        } else {
+
+            // attach fd (points to console) to current session from setsid
+            if (ioctl(fd, TIOCSCTTY, 0) == -1)
+            {
+                perror("ioctl TIOCSCTTY failed");
+            }
+
+            // copy fd (points to console)
+            // into STDIN_FILENO, STDOUT_FILENO and STDERR_FILENO
+            dup2(fd, STDIN_FILENO);
+            dup2(fd, STDOUT_FILENO);
+            dup2(fd, STDERR_FILENO);
+            // fd was a temporary reference,
+            // close it as it's not needed anymore
+            if (fd > STDERR_FILENO)
+            {
+                close(fd);
+            }
+        }
+
         char *args[] = {
             path_shell,
             NULL
