@@ -1,11 +1,13 @@
 #include <errno.h> // perror
-#include <stdlib.h> // EXIT_SUCCESS, EXIT_FAILURE
 #include <stdio.h> // fprintf
 #include <unistd.h> // getpid, pause, fork, execv, dup2
 #include <sys/mount.h> // mount
 #include <sys/wait.h> // waitpid
 #include <sys/ioctl.h> // ioctl
 #include <fcntl.h> // open
+
+#define EXIT_SUCCESS 0
+#define EXIT_FAILURE 1
 
 // new severity type
 typedef enum {
