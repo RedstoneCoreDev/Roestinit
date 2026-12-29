@@ -104,7 +104,7 @@ int launch_shell()
         // because execv replaces the program, anything after this shouldn't run
         // if it does, it means execv failed
         fprintf(stderr, "Roestinit: Error: launching shell failed: execv failed\n");
-        return EXIT_FAILURE;
+        _exit(EXIT_FAILURE);
 
     } else if (pid == -1)
     {
