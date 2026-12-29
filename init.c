@@ -28,6 +28,7 @@ const char *sev_str(sev_t sev) {
 
 void sigchld_handler(int signo)
 {
+    (void) signo;
     // kernel polls signals so a while loop
     // is needed to not miss any zombies
     // -1 means wait for children
@@ -117,7 +118,7 @@ int launch_shell()
     return EXIT_SUCCESS;
 }
 
-int main(int argc, char *argv[])
+int main()
 {
     // check if I'm PID 1
     if (getpid() != 1)
