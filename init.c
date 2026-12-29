@@ -95,7 +95,7 @@ int launch_shell()
         }
 
         char *args[] = {
-            path_shell,
+            (char *)path_shell,
             NULL
         };
 
