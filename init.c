@@ -1,5 +1,6 @@
 #include <errno.h> // perror
 #include <fcntl.h> // open
+#include <stdbool.h> // true
 #include <stdio.h> // printf, fprintf
 #include <sys/ioctl.h> // ioctl
 #include <sys/mount.h> // mount
