@@ -1,3 +1,4 @@
 vmlinuz
 rootfs/
 rootfs.cpio
+init
